@@ -1,4 +1,3 @@
-
 name: HasanLauncher APK
 
 on:
@@ -24,13 +23,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: APK derle
-        working-directory: HasanLauncher-Android
-        run: gradle assembleDebug --no-daemon
+      - name: Projeyi bul ve APK derle
+        shell: bash
+        run: |
+          set -e
+          PROJECT_FILE=$(find . -name settings.gradle.kts -not -path '*/.gradle/*' -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Gradle proje dosyası bulunamadı!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "Bulunan proje: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
 
-      - name: APK yükle
+      - name: APK dosyasını yükle
         uses: actions/upload-artifact@v4
         with:
           name: HasanLauncher-apk
-          path: HasanLauncher-Android/app/build/outputs/apk/debug/app-debug.apk
-          
+          path: '**/app/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
